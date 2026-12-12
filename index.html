@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kore7 — Reporting &amp; Automation | Hong Kong</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#0B1F3A',
+              light: '#132E52',
+              dark: '#071528'
+            },
+            gold: {
+              DEFAULT: '#C59B27',
+              light: '#D9B44A',
+              dark: '#A6801B'
+            },
+            slatebg: '#F4F6F9'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Subtle institutional grid background for hero */
+    .hero-grid {
+      background-image: radial-gradient(rgba(197, 155, 39, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Print styling for the PDF Report Preview modal */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #pdfPrintableArea,
+      #pdfPrintableArea * {
+        visibility: visible;
+      }
+      #pdfPrintableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 20px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased selection:bg-gold/20 selection:text-navy">
+
+  <!-- ==================== 1. STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo (Custom Inline SVG: Geometric Navy K + Brushed Gold 7) -->
+        <a href="#" class="flex items-center gap-3 group focus:outline-none" aria-label="Kore7 Home">
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kore7 Logo Mark">
+            <rect width="48" height="48" rx="10" fill="#0B1F3A" />
+            <!-- Geometric K vertical stem -->
+            <path d="M12 12H17.5V36H12V12Z" fill="#FFFFFF" />
+            <!-- Geometric K lower leg -->
+            <path d="M19.5 24.5L27.5 36H21.2L16.5 28.6L19.5 24.5Z" fill="#FFFFFF" />
+            <!-- Integrated Brushed Gold 7 -->
+            <path d="M21 12H36.5L26.2 36H20.4L29.5 16.5H21V12Z" fill="#C59B27" />
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span class="font-display font-extrabold text-xl tracking-tight text-navy">
+              Kore<span class="text-gold">7</span>
+            </span>
+            <span class="text-[9.5px] font-semibold tracking-[0.18em] text-slate-500 uppercase mt-1">
+              Reporting &amp; Automation
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+          <a href="#solutions" class="hover:text-navy transition-colors">Solutions</a>
+          <a href="#modules" class="hover:text-navy transition-colors">Modules</a>
+          <a href="#demo" class="hover:text-navy transition-colors">Live Demo</a>
+          <a href="#pricing" class="hover:text-navy transition-colors">Pricing</a>
+        </nav>
+
+        <!-- Desktop CTA & Mobile Menu Button -->
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="openBookingModal('Request Demo')"
+            class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gold hover:bg-gold-dark text-white text-sm font-semibold shadow-sm transition-all duration-200"
+          >
+            Request Demo
+          </button>
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            onclick="toggleMobileMenu()"
+            class="md:hidden p-2.5 rounded-lg text-navy hover:bg-slate-100 focus:outline-none"
+            aria-label="Toggle Navigation"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenu" class="hidden md:hidden pb-5 pt-2 border-t border-slate-100">
+        <div class="flex flex-col space-y-3 text-sm font-medium text-slate-700">
+          <a href="#solutions" onclick="toggleMobileMenu()" class="px-2 py-2 rounded-lg hover:bg-slate-50">Solutions</a>
+          <a href="#modules" onclick="toggleMobileMenu()" class="px-2 py-2 rounded-lg hover:bg-slate-50">Modules</a>
+          <a href="#demo" onclick="toggleMobileMenu()" class="px-2 py-2 rounded-lg hover:bg-slate-50">Live Demo</a>
+          <a href="#pricing" onclick="toggleMobileMenu()" class="px-2 py-2 rounded-lg hover:bg-slate-50">Pricing</a>
+          <button
+            type="button"
+            onclick="toggleMobileMenu(); openBookingModal('Request Demo');"
+            class="w-full mt-2 px-5 py-3 rounded-lg bg-gold text-white font-semibold text-center"
+          >
+            Request Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO SECTION ==================== -->
+  <section class="relative bg-navy text-white overflow-hidden">
+    <div class="absolute inset-0 hero-grid opacity-60 pointer-events-none"></div>
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-gold-light mb-6">
+          <span class="w-2 h-2 rounded-full bg-gold"></span>
+          Institutional Financial Reporting &amp; Workflow Automation &bull; Hong Kong
+        </div>
+
+        <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[54px] leading-[1.12] tracking-tight text-white">
+          Automated Portfolio &amp; Financial Reporting.
+          <span class="text-gold-light">Built for Clarity.</span>
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+          Kore7 transforms fragmented brokerage statements, multi-currency ledgers, and manual spreadsheets into one-click executive dashboards.
+        </p>
+
+        <!-- Primary CTAs -->
+        <div class="mt-9 flex flex-col sm:flex-row gap-4">
+          <a
+            href="#demo"
+            class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-gold hover:bg-gold-dark text-white font-semibold text-sm sm:text-base shadow-lg shadow-black/20 transition-all"
+          >
+            Explore Live Demo
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+          <button
+            type="button"
+            onclick="openBookingModal('20-Min Walkthrough')"
+            class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm sm:text-base transition-all"
+          >
+            Book 20-Min Walkthrough
+          </button>
+        </div>
+
+        <!-- Subtle Institutional Trust Badges -->
+        <div class="mt-12 pt-8 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-300">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Multi-Brokerage Ready</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <svg class="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Multi-Currency HKD/USD/CNH</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <svg class="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Zero-Touch Scheduled PDFs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. WHO WE SERVE ==================== -->
+  <section id="solutions" class="py-20 sm:py-24 bg-slatebg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Who We Serve</p>
+        <h2 class="mt-2 font-display font-bold text-3xl sm:text-4xl text-navy">
+          Purpose-Built Reporting for Lean Financial Teams
+        </h2>
+        <p class="mt-3 text-slate-600 text-base">
+          Eliminate manual spreadsheet consolidation without committing to six-figure enterprise software contracts.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        <!-- Card 1 -->
+        <div class="bg-white rounded-xl p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-lg bg-navy/5 text-navy flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18m6 0V11l-6-3M9 9v.01M9 13v.01M9 17v.01" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-navy">Single-Family Offices</h3>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            Consolidate multi-custodian holdings, equities, options, and cash flows into one unified monthly view—automatically normalized into your base currency.
+          </p>
+          <ul class="mt-5 space-y-2 text-xs text-slate-500 border-t border-slate-100 pt-4">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold"></span>Multi-bank &amp; brokerage aggregation</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold"></span>Options, dividends &amp; FX attribution</li>
+          </ul>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white rounded-xl p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-lg bg-navy/5 text-navy flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-navy">Boutique Advisors &amp; EAMs</h3>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            Automate client-ready PDF performance reports without enterprise software overhead. Deliver institutional-grade visual clarity every month on schedule.
+          </p>
+          <ul class="mt-5 space-y-2 text-xs text-slate-500 border-t border-slate-100 pt-4">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold"></span>White-labeled executive PDF packs</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold"></span>Zero manual copy-pasting from CSVs</li>
+          </ul>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white rounded-xl p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-lg bg-navy/5 text-navy flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-navy">Cross-Border Trading SMEs</h3>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            Replace error-prone manual Excel reconciliations with automated multi-currency P&amp;L, receivable aging, and cash-flow tracking across HKD, USD, and CNH.
+          </p>
+          <ul class="mt-5 space-y-2 text-xs text-slate-500 border-t border-slate-100 pt-4">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold"></span>Automated Xero / ERP &amp; bank sync</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold"></span>Corridor margin &amp; FX leak visibility</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. CORE MODULES ==================== -->
+  <section id="modules" class="py-20 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Core Architecture</p>
+        <h2 class="mt-2 font-display font-bold text-3xl sm:text-4xl text-navy">
+          Three Modular Pipelines. One Source of Truth.
+        </h2>
+        <p class="mt-3 text-slate-600 text-base">
+          Deployed directly into your existing cloud environment so your financial data never leaves your control.
+        </p>
+      </div>
+
+      <div class="mt-14 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Module 1 -->
+        <div class="relative rounded-xl p-8 bg-slatebg border border-slate-200/80">
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-12 h-12 rounded-lg bg-navy text-gold flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+              </svg>
+            </div>
+            <span class="text-xs font-bold text-slate-400 tracking-widest">01 / INGEST</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-navy">Multi-Source Data Aggregation</h3>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            Automated connectors for <strong>IBKR Flex Queries</strong>, Webull, private bank CSVs, Xero, and ERP exports. Normalizes disparate schemas into a clean, auditable ledger.
+          </p>
+        </div>
+
+        <!-- Module 2 -->
+        <div class="relative rounded-xl p-8 bg-slatebg border border-slate-200/80">
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-12 h-12 rounded-lg bg-navy text-gold flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <span class="text-xs font-bold text-slate-400 tracking-widest">02 / ENGINE</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-navy">Automated Reconciliation &amp; Analytics</h3>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            Rules-based processing for corporate actions, stock splits, option assignments, historical FX conversions, and accurate realized/unrealized P&amp;L attribution.
+          </p>
+        </div>
+
+        <!-- Module 3 -->
+        <div class="relative rounded-xl p-8 bg-slatebg border border-slate-200/80">
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-12 h-12 rounded-lg bg-navy text-gold flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <span class="text-xs font-bold text-slate-400 tracking-widest">03 / DELIVER</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-navy">Scheduled Executive Reporting</h3>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            Automated monthly or weekly branded PDF packs and live interactive dashboards—built with a <strong>human-in-the-loop</strong> approval gate before distribution.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. INTERACTIVE LIVE DEMO SECTION ==================== -->
+  <section id="demo" class="py-20 sm:py-24 bg-slatebg border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Interactive Walkthrough</p>
+          <h2 class="mt-2 font-display font-bold text-3xl sm:text-4xl text-navy">
+            Live Executive Dashboard Preview
+          </h2>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base">
+            Switch between Family Office and Trading SME views, toggle currency, or preview the automated monthly PDF output.
+          </p>
+        </div>
+
+        <!-- Preview PDF Button -->
+        <button
+          type="button"
+          onclick="openPdfModal()"
+          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-navy hover:bg-navy-light text-white text-sm font-semibold shadow-sm transition-all shrink-0"
+        >
+          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Preview Automated Monthly PDF Report
+        </button>
+      </div>
+
+      <!-- Dashboard Container -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+        <!-- Top Control Bar -->
+        <div class="bg-navy px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <!-- View Toggle Tabs -->
+          <div class="inline-flex bg-white/10 p-1 rounded-lg self-start">
+            <button
+              type="button"
+              id="tabFamily"
+              onclick="setDemoMode('family')"
+              class="px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all bg-gold text-white shadow-sm"
+            >
+              Family Office Portfolio View
+            </button>
+            <button
+              type="button"
+              id="tabSme"
+              onclick="setDemoMode('sme')"
+              class="px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white"
+            >
+              Trading SME Multi-Currency P&amp;L
+            </button>
+          </div>
+
+          <!-- Currency Switcher & Status -->
+          <div class="flex items-center gap-4 self-start md:self-auto">
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-emerald-300 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Sample Data &bull; Auto-Reconciled
+            </span>
+            <div class="inline-flex items-center bg-white/10 p-1 rounded-lg text-xs font-semibold">
+              <button
+                type="button"
+                id="currUSD"
+                onclick="setCurrency('USD')"
+                class="px-3 py-1.5 rounded-md bg-white text-navy transition-all"
+              >
+                USD
+              </button>
+              <button
+                type="button"
+                id="currHKD"
+                onclick="setCurrency('HKD')"
+                class="px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition-all"
+              >
+                HKD
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Body -->
+        <div class="p-5 sm:p-8">
+          <!-- KPI Cards Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="p-5 rounded-xl bg-slatebg border border-slate-200/70">
+              <p id="kpi1Label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Consolidated Value</p>
+              <p id="kpi1Value" class="mt-2 font-display font-bold text-2xl text-navy">$4,850,000</p>
+              <p id="kpi1Sub" class="mt-1 text-xs text-emerald-600 font-medium">+2.4% vs prior month</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slatebg border border-slate-200/70">
+              <p id="kpi2Label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">YTD Net Return</p>
+              <p id="kpi2Value" class="mt-2 font-display font-bold text-2xl text-emerald-600">+11.8%</p>
+              <p id="kpi2Sub" class="mt-1 text-xs text-slate-500">Net of FX &amp; fees</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slatebg border border-slate-200/70">
+              <p id="kpi3Label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Data Feeds</p>
+              <p id="kpi3Value" class="mt-2 font-display font-bold text-2xl text-navy">5 Custodians</p>
+              <p id="kpi3Sub" class="mt-1 text-xs text-slate-500">IBKR, Private Banks, Treasury</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slatebg border border-slate-200/70">
+              <p id="kpi4Label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Last Auto-Sync</p>
+              <p id="kpi4Value" class="mt-2 font-display font-bold text-2xl text-navy">08:00 HKT</p>
+              <p id="kpi4Sub" class="mt-1 text-xs text-emerald-600 font-medium">0 reconciliation breaks</p>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Doughnut Chart (5 cols) -->
+            <div class="lg:col-span-5 p-6 rounded-xl border border-slate-200/80 bg-white flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h3 id="doughnutTitle" class="font-display font-bold text-base text-navy">Asset Allocation</h3>
+                <span id="doughnutBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slatebg text-slate-600">By Class</span>
+              </div>
+              <div class="relative h-64 w-full flex-1">
+                <canvas id="doughnutChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Line/Bar Chart (7 cols) -->
+            <div class="lg:col-span-7 p-6 rounded-xl border border-slate-200/80 bg-white flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h3 id="perfTitle" class="font-display font-bold text-base text-navy">Monthly Consolidated Performance (2026)</h3>
+                <span id="perfBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-gold/15 text-gold-dark">Auto-Normalized</span>
+              </div>
+              <div class="relative h-64 w-full flex-1">
+                <canvas id="perfChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. TRANSPARENT ENGAGEMENT MODELS ==================== -->
+  <section id="pricing" class="py-20 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Transparent Engagement Models</p>
+        <h2 class="mt-2 font-display font-bold text-3xl sm:text-4xl text-navy">
+          Fixed-Scope Delivery. Zero Enterprise Bloat.
+        </h2>
+        <p class="mt-3 text-slate-600 text-base">
+          Start with a rapid diagnostic prototype before committing to a full automated pipeline.
+        </p>
+      </div>
+
+      <div class="mt-14 grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+        <!-- Tier 1 -->
+        <div class="rounded-2xl p-8 bg-slatebg border border-slate-200 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Step 1 &bull; Diagnostic</p>
+            <h3 class="mt-2 font-display font-bold text-xl text-navy">Rapid Audit &amp; Prototype</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="font-display font-extrabold text-3xl text-navy">HK$15,000</span>
+              <span class="text-sm text-slate-500">one-off</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">
+              Ideal for validating automation ROI on your actual brokerage or ERP files within 7 business days.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Workflow &amp; spreadsheet bottleneck audit
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Working prototype on 1–2 live data feeds
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Architecture blueprint &amp; security spec
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="openBookingModal('Rapid Audit & Prototype (HK$15,000)')"
+            class="mt-8 w-full py-3 px-4 rounded-lg border border-navy text-navy hover:bg-navy hover:text-white font-semibold text-sm transition-colors"
+          >
+            Book Rapid Audit
+          </button>
+        </div>
+
+        <!-- Tier 2 (Highlighted) -->
+        <div class="rounded-2xl p-8 bg-navy text-white border-2 border-gold shadow-xl flex flex-col justify-between relative">
+          <div class="absolute -top-3.5 right-6 bg-gold text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+            Most Popular
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-gold-light">Step 2 &bull; Turnkey Build</p>
+            <h3 class="mt-2 font-display font-bold text-xl text-white">Full Pipeline &amp; Dashboard Build</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="font-display font-extrabold text-3xl text-white">HK$30,000</span>
+              <span class="text-sm text-slate-300">setup</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-300">
+              Complete end-to-end automated data pipeline, reconciliation engine, and branded PDF reporting suite.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm text-slate-200">
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Up to 5 custodian, bank, or ERP connectors
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Automated FX, P&amp;L &amp; split reconciliation
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Custom interactive dashboard + PDF template
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Deployed securely in your cloud workspace
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="openBookingModal('Full Pipeline & Dashboard Build (HK$30,000)')"
+            class="mt-8 w-full py-3 px-4 rounded-lg bg-gold hover:bg-gold-dark text-white font-semibold text-sm transition-colors shadow-md"
+          >
+            Schedule Build Scoping
+          </button>
+        </div>
+
+        <!-- Tier 3 -->
+        <div class="rounded-2xl p-8 bg-slatebg border border-slate-200 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Step 3 &bull; Ongoing Ops</p>
+            <h3 class="mt-2 font-display font-bold text-xl text-navy">Managed Reporting Retainer</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="font-display font-extrabold text-3xl text-navy">HK$8,000</span>
+              <span class="text-sm text-slate-500">/ month</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">
+              Hands-off monthly operations, connector maintenance, and pre-distribution quality verification.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Monthly reconciliation &amp; exception handling
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Broker/bank CSV format update protection
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-gold font-bold">&check;</span> Scheduled PDF pack delivery &amp; ad-hoc views
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="openBookingModal('Managed Reporting Retainer (HK$8,000/mo)')"
+            class="mt-8 w-full py-3 px-4 rounded-lg border border-navy text-navy hover:bg-navy hover:text-white font-semibold text-sm transition-colors"
+          >
+            Inquire About Retainer
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. CTA BANNER & FOOTER ==================== -->
+  <section class="bg-navy text-white py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="font-display font-bold text-2xl sm:text-4xl tracking-tight">
+        Stop spending 15 hours a week fixing spreadsheets.
+      </h2>
+      <p class="mt-4 text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
+        See how Kore7 can automate your monthly portfolio or multi-currency P&amp;L reporting in under two weeks.
+      </p>
+      <div class="mt-8">
+        <button
+          type="button"
+          onclick="openBookingModal('20-Min Walkthrough')"
+          class="inline-flex items-center justify-center px-8 py-3.5 rounded-lg bg-gold hover:bg-gold-dark text-white font-semibold text-sm sm:text-base shadow-lg transition-all"
+        >
+          Book 20-Min Walkthrough
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-navy-dark text-slate-400 py-10 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
+        <div class="font-semibold text-white">
+          Kore<span class="text-gold">7</span> Reporting &amp; Automation &nbsp;|&nbsp; Hong Kong &nbsp;|&nbsp;
+          <a href="mailto:hello@kore7.io" class="text-gold-light hover:underline">hello@kore7.io</a>
+        </div>
+        <div class="text-xs text-slate-500">
+          &copy; 2026 Kore7. All rights reserved.
+        </div>
+      </div>
+      <p class="mt-6 pt-6 border-t border-white/10 text-xs text-slate-500 leading-relaxed text-center md:text-left">
+        Kore7 provides data aggregation, workflow automation, and reporting software services. Kore7 does not provide investment, tax, or legal advice. All figures displayed in the live demo are illustrative sample data.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: BOOK 20-MIN WALKTHROUGH ==================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-dark/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-navy px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg text-white">Book a 20-Min Walkthrough</h3>
+          <p id="bookingSubtitle" class="text-xs text-gold-light mt-0.5">Live Demo &amp; Workflow Assessment</p>
+        </div>
+        <button type="button" onclick="closeBookingModal()" class="text-slate-300 hover:text-white p-1" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Form State -->
+      <form id="bookingForm" onsubmit="submitBookingForm(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+          <input type="text" required placeholder="e.g. Alex Chen" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Work Email *</label>
+          <input type="email" required placeholder="name@company.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Organization Type</label>
+          <select class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold">
+            <option>Single-Family Office</option>
+            <option>Boutique Advisor / EAM</option>
+            <option>Cross-Border Trading SME</option>
+            <option>Other Financial / Corporate Team</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Reporting Bottleneck</label>
+          <textarea rows="2" placeholder="e.g. Consolidating IBKR & bank statements monthly..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-lg bg-gold hover:bg-gold-dark text-white font-semibold text-sm shadow-sm transition-colors">
+          Confirm Walkthrough Request
+        </button>
+        <p class="text-[11px] text-slate-400 text-center">
+          Or email directly at <span class="font-medium text-navy">hello@kore7.io</span>
+        </p>
+      </form>
+
+      <!-- Confirmation State -->
+      <div id="bookingConfirmation" class="hidden p-8 text-center">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h4 class="font-display font-bold text-lg text-navy">Request Received</h4>
+        <p class="mt-2 text-sm text-slate-600">
+          Thank you. We will send a calendar invite for your 20-minute Kore7 walkthrough within one business day.
+        </p>
+        <button type="button" onclick="closeBookingModal()" class="mt-6 px-6 py-2.5 rounded-lg bg-navy text-white text-sm font-semibold hover:bg-navy-light">
+          Return to Page
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: PRINTABLE MONTHLY PDF REPORT PREVIEW ==================== -->
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-dark/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden border border-slate-200 my-auto">
+      <!-- Modal Toolbar (Hidden when printing) -->
+      <div class="no-print bg-navy px-6 py-3.5 flex items-center justify-between">
+        <span class="text-xs font-semibold text-gold-light uppercase tracking-wider">Automated Monthly PDF Output Preview</span>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-gold hover:bg-gold-dark text-white text-xs font-semibold transition-colors"
+          >
+            Print / Save PDF
+          </button>
+          <button type="button" onclick="closePdfModal()" class="text-slate-300 hover:text-white p-1" aria-label="Close">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable 1-Page Executive Summary -->
+      <div id="pdfPrintableArea" class="p-8 bg-white text-slate-800">
+        <!-- Report Header -->
+        <div class="flex items-start justify-between border-b-2 border-navy pb-5">
+          <div class="flex items-center gap-3">
+            <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="48" height="48" rx="10" fill="#0B1F3A" />
+              <path d="M12 12H17.5V36H12V12Z" fill="#FFFFFF" />
+              <path d="M19.5 24.5L27.5 36H21.2L16.5 28.6L19.5 24.5Z" fill="#FFFFFF" />
+              <path d="M21 12H36.5L26.2 36H20.4L29.5 16.5H21V12Z" fill="#C59B27" />
+            </svg>
+            <div>
+              <div class="font-display font-extrabold text-lg text-navy leading-none">Kore<span class="text-gold">7</span></div>
+              <div class="text-[9px] font-semibold tracking-[0.16em] text-slate-500 uppercase mt-1">Reporting &amp; Automation</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="pdfReportTitle" class="font-display font-bold text-base text-navy">Monthly Executive Portfolio Summary</div>
+            <div class="text-xs text-slate-500 mt-0.5">Period: November 2026 &bull; Generated Automatically</div>
+          </div>
+        </div>
+
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-3 gap-4 my-6">
+          <div class="p-4 rounded-lg bg-slatebg border border-slate-200">
+            <div id="pdfMetric1Label" class="text-[11px] font-semibold uppercase text-slate-500">Total Consolidated NAV</div>
+            <div id="pdfMetric1Val" class="font-display font-bold text-xl text-navy mt-1">$4,850,000</div>
+          </div>
+          <div class="p-4 rounded-lg bg-slatebg border border-slate-200">
+            <div id="pdfMetric2Label" class="text-[11px] font-semibold uppercase text-slate-500">YTD Net Return</div>
+            <div id="pdfMetric2Val" class="font-display font-bold text-xl text-emerald-600 mt-1">+11.8%</div>
+          </div>
+          <div class="p-4 rounded-lg bg-slatebg border border-slate-200">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Reconciliation Status</div>
+            <div class="font-display font-bold text-xl text-navy mt-1">100% Matched</div>
+          </div>
+        </div>
+
+        <!-- Holdings / Breakdown Table -->
+        <h4 id="pdfTableHeading" class="font-display font-bold text-sm text-navy mb-3">Consolidated Breakdown by Segment</h4>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-navy text-white">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">Segment / Custodian</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Allocation</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Value (<span id="pdfCurrCode">USD</span>)</th>
+                <th class="px-4 py-2.5 font-semibold text-right">MTD Change</th>
+              </tr>
+            </thead>
+            <tbody id="pdfTableBody" class="divide-y divide-slate-200">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Report Footer -->
+        <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between text-[10px] text-slate-400 gap-2">
+          <span>Prepared via Kore7 Automated Reporting Pipeline &bull; Hong Kong</span>
+          <span>Illustrative Sample Report &bull; Not Investment Advice</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT: CHARTS, STATE & MODALS ==================== -->
+  <script>
+    // Exchange rate for USD -> HKD dynamic conversion
+    const FX_USD_HKD = 7.78;
+
+    let currentMode = 'family'; // 'family' | 'sme'
+    let currentCurrency = 'USD'; // 'USD' | 'HKD'
+    let doughnutChart = null;
+    let perfChart = null;
+
+    // Structured dummy datasets (base values in USD)
+    const demoData = {
+      family: {
+        kpi1Label: 'Total Consolidated Value',
+        kpi1BaseUSD: 4850000,
+        kpi1Sub: '+2.4% vs prior month',
+        kpi2Label: 'YTD Net Return',
+        kpi2Value: '+11.8%',
+        kpi2Sub: 'Net of FX & brokerage fees',
+        kpi3Label: 'Active Data Feeds',
+        kpi3Value: '5 Custodians',
+        kpi3Sub: 'IBKR, Private Banks, Treasury',
+        kpi4Value: '08:00 HKT',
+        doughnutTitle: 'Asset Allocation',
+        doughnutBadge: 'By Asset Class',
+        doughnutLabels: ['US & Global Equities', 'Fixed Income & T-Bills', 'HK / Asia Equities', 'Gold & Alternatives', 'Cash (USD/HKD)'],
+        doughnutValuesUSD: [2037000, 1212500, 679000, 485000, 436500],
+        perfTitle: 'Monthly Consolidated NAV (2026)',
+        perfType: 'line',
+        perfLabels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+        perfValuesUSD: [4340000, 4410000, 4390000, 4495000, 4560000, 4610000, 4680000, 4645000, 4720000, 4736000, 4850000],
+        pdfTitle: 'Monthly Executive Portfolio Summary',
+        pdfTableHeading: 'Consolidated Holdings by Asset Class',
+        mtdChanges: ['+3.1%', '+0.8%', '+1.9%', '+4.2%', '+0.3%']
+      },
+      sme: {
+        kpi1Label: 'YTD Consolidated Revenue',
+        kpi1BaseUSD: 3620000,
+        kpi1Sub: '+14.2% YoY across 3 currencies',
+        kpi2Label: 'Net Operating Margin',
+        kpi2Value: '16.4%',
+        kpi2Sub: 'After FX & logistics reconciliation',
+        kpi3Label: 'Active Data Feeds',
+        kpi3Value: '4 Ledgers',
+        kpi3Sub: 'Xero, HSBC, Airwallex, ERP',
+        kpi4Value: '07:30 HKT',
+        doughnutTitle: 'Revenue by Trade Corridor',
+        doughnutBadge: 'Multi-Currency',
+        doughnutLabels: ['HK – India Corridor', 'HK – ASEAN / SG', 'HK – Middle East', 'HK – Europe / UK', 'Domestic HK'],
+        doughnutValuesUSD: [1520400, 868800, 615400, 398200, 217200],
+        perfTitle: 'Monthly Gross Revenue vs. Target (2026)',
+        perfType: 'bar',
+        perfLabels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+        perfValuesUSD: [285000, 295000, 315000, 310000, 330000, 342000, 335000, 350000, 345000, 353000, 360000],
+        pdfTitle: 'Monthly Multi-Currency P&L Summary',
+        pdfTableHeading: 'Revenue Breakdown by Trade Corridor',
+        mtdChanges: ['+5.4%', '+2.1%', '+3.8%', '-0.6%', '+1.2%']
+      }
+    };
+
+    // Currency formatter
+    function formatMoney(usdAmount, compact = false) {
+      const rate = currentCurrency === 'HKD' ? FX_USD_HKD : 1;
+      const converted = usdAmount * rate;
+      const prefix = currentCurrency === 'HKD' ? 'HK$' : '$';
+      if (compact) {
+        if (converted >= 1000000) return prefix + (converted / 1000000).toFixed(2) + 'M';
+        if (converted >= 1000) return prefix + (converted / 1000).toFixed(0) + 'k';
+      }
+      return prefix + Math.round(converted).toLocaleString('en-US');
+    }
+
+    // Render / Update Dashboard
+    function updateDashboard() {
+      const d = demoData[currentMode];
+      const rate = currentCurrency === 'HKD' ? FX_USD_HKD : 1;
+
+      // Update KPI cards
+      document.getElementById('kpi1Label').textContent = d.kpi1Label;
+      document.getElementById('kpi1Value').textContent = formatMoney(d.kpi1BaseUSD);
+      document.getElementById('kpi1Sub').textContent = d.kpi1Sub;
+
+      document.getElementById('kpi2Label').textContent = d.kpi2Label;
+      document.getElementById('kpi2Value').textContent = d.kpi2Value;
+      document.getElementById('kpi2Sub').textContent = d.kpi2Sub;
+
+      document.getElementById('kpi3Label').textContent = d.kpi3Label;
+      document.getElementById('kpi3Value').textContent = d.kpi3Value;
+      document.getElementById('kpi3Sub').textContent = d.kpi3Sub;
+
+      document.getElementById('kpi4Value').textContent = d.kpi4Value;
+
+      // Update chart headings
+      document.getElementById('doughnutTitle').textContent = d.doughnutTitle;
+      document.getElementById('doughnutBadge').textContent = d.doughnutBadge;
+      document.getElementById('perfTitle').textContent = d.perfTitle;
+
+      // Destroy existing charts before re-rendering
+      if (doughnutChart) doughnutChart.destroy();
+      if (perfChart) perfChart.destroy();
+
+      const doughnutScaled = d.doughnutValuesUSD.map(v => Math.round(v * rate));
+      const perfScaled = d.perfValuesUSD.map(v => Math.round(v * rate));
+
+      // 1. Doughnut Chart
+      const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
+      doughnutChart = new Chart(ctxDoughnut, {
+        type: 'doughnut',
+        data: {
+          labels: d.doughnutLabels,
+          datasets: [{
+            data: doughnutScaled,
+            backgroundColor: ['#0B1F3A', '#C59B27', '#2B4C7E', '#64748B', '#CBD5E1'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 10, padding: 14, font: { family: 'Inter', size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const pct = ((ctx.raw / total) * 100).toFixed(1);
+                  const prefix = currentCurrency === 'HKD' ? 'HK$' : '$';
+                  return ` ${ctx.label}: ${prefix}${ctx.raw.toLocaleString()} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Performance Line / Bar Chart
+      const ctxPerf = document.getElementById('perfChart').getContext('2d');
+      perfChart = new Chart(ctxPerf, {
+        type: d.perfType,
+        data: {
+          labels: d.perfLabels,
+          datasets: [{
+            label: currentMode === 'family' ? `Consolidated NAV (${currentCurrency})` : `Monthly Revenue (${currentCurrency})`,
+            data: perfScaled,
+            borderColor: '#0B1F3A',
+            backgroundColor: d.perfType === 'line' ? 'rgba(197, 155, 39, 0.14)' : '#0B1F3A',
+            hoverBackgroundColor: '#C59B27',
+            borderWidth: 2.5,
+            fill: d.perfType === 'line',
+            tension: 0.35,
+            borderRadius: d.perfType === 'bar' ? 6 : 0,
+            pointBackgroundColor: '#C59B27',
+            pointRadius: 3.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const prefix = currentCurrency === 'HKD' ? 'HK$' : '$';
+                  return ` ${prefix}${ctx.raw.toLocaleString()}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                font: { family: 'Inter', size: 11 },
+                callback: (val) => formatMoney(val / rate, true)
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11 } }
+            }
+          }
+        }
+      });
+
+      // Sync PDF Preview Modal data
+      updatePdfContent();
+    }
+
+    function setDemoMode(mode) {
+      currentMode = mode;
+      const tabFamily = document.getElementById('tabFamily');
+      const tabSme = document.getElementById('tabSme');
+
+      if (mode === 'family') {
+        tabFamily.className = 'px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all bg-gold text-white shadow-sm';
+        tabSme.className = 'px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+      } else {
+        tabSme.className = 'px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all bg-gold text-white shadow-sm';
+        tabFamily.className = 'px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+      }
+      updateDashboard();
+    }
+
+    function setCurrency(curr) {
+      currentCurrency = curr;
+      const btnUSD = document.getElementById('currUSD');
+      const btnHKD = document.getElementById('currHKD');
+
+      if (curr === 'USD') {
+        btnUSD.className = 'px-3 py-1.5 rounded-md bg-white text-navy transition-all';
+        btnHKD.className = 'px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition-all';
+      } else {
+        btnHKD.className = 'px-3 py-1.5 rounded-md bg-white text-navy transition-all';
+        btnUSD.className = 'px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition-all';
+      }
+      updateDashboard();
+    }
+
+    function updatePdfContent() {
+      const d = demoData[currentMode];
+      document.getElementById('pdfReportTitle').textContent = d.pdfTitle;
+      document.getElementById('pdfMetric1Label').textContent = d.kpi1Label;
+      document.getElementById('pdfMetric1Val').textContent = formatMoney(d.kpi1BaseUSD);
+      document.getElementById('pdfMetric2Label').textContent = d.kpi2Label;
+      document.getElementById('pdfMetric2Val').textContent = d.kpi2Value;
+      document.getElementById('pdfTableHeading').textContent = d.pdfTableHeading;
+      document.getElementById('pdfCurrCode').textContent = currentCurrency;
+
+      const totalUSD = d.doughnutValuesUSD.reduce((a, b) => a + b, 0);
+      const tbody = document.getElementById('pdfTableBody');
+      tbody.innerHTML = d.doughnutLabels.map((label, idx) => {
+        const valUSD = d.doughnutValuesUSD[idx];
+        const pct = ((valUSD / totalUSD) * 100).toFixed(1) + '%';
+        const mtd = d.mtdChanges[idx];
+        const mtdColor = mtd.startsWith('-') ? 'text-rose-600' : 'text-emerald-600';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-medium text-navy">${label}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600">${pct}</td>
+            <td class="px-4 py-2.5 text-right font-semibold text-navy">${formatMoney(valUSD)}</td>
+            <td class="px-4 py-2.5 text-right font-semibold ${mtdColor}">${mtd}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Mobile Menu Toggle
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    // Booking Modal Controls
+    function openBookingModal(contextTitle) {
+      document.getElementById('bookingSubtitle').textContent = contextTitle || 'Live Demo & Workflow Assessment';
+      document.getElementById('bookingForm').classList.remove('hidden');
+      document.getElementById('bookingConfirmation').classList.add('hidden');
+      const modal = document.getElementById('bookingModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitBookingForm(e) {
+      e.preventDefault();
+      document.getElementById('bookingForm').classList.add('hidden');
+      document.getElementById('bookingConfirmation').classList.remove('hidden');
+      e.target.reset();
+    }
+
+    // PDF Preview Modal Controls
+    function openPdfModal() {
+      updatePdfContent();
+      const modal = document.getElementById('pdfModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById('pdfModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Close modals on backdrop click
+    window.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('bookingModal')) closeBookingModal();
+      if (e.target === document.getElementById('pdfModal')) closePdfModal();
+    });
+
+    // Initialize charts on load
+    window.addEventListener('load', () => {
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
